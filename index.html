@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>St Code — Stripe Code</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101411;--panel:#191f1a;--line:#303c32;--ink:#f1f5ed;--muted:#a4afa3;--lime:#c9f078;--lime2:#9fce58;--red:#ffaaa2}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 80% -20%,#28382a 0,transparent 42%),var(--bg);color:var(--ink);font:15px/1.45 'Fredoka',system-ui,sans-serif}
+header{height:68px;display:flex;align-items:center;gap:25px;padding:0 clamp(16px,4vw,48px);border-bottom:1px solid #ffffff13}
+.brand{font-size:25px;font-weight:600;letter-spacing:-.8px;color:var(--ink);text-decoration:none}
+.brand span{color:var(--lime)}
+#guide{border:1px solid #39473a;background:#1b241c;color:#cbd6c8;font:500 14px 'Fredoka',sans-serif;cursor:pointer;padding:7px 14px;border-radius:20px}
+main{width:min(940px,100%);margin:auto;padding:22px clamp(14px,3vw,28px) 70px}
+.tabs{display:flex;gap:7px;margin-bottom:13px;padding:5px;background:#171e18;border:1px solid #2d382f;border-radius:15px;width:max-content}
+.tab{border:0;background:transparent;color:var(--muted);font:500 15px 'Fredoka',sans-serif;padding:9px 23px;border-radius:11px;cursor:pointer}
+.tab.active{background:var(--lime);color:#17200f;box-shadow:0 2px 12px #c9f07822}
+.panel{background:linear-gradient(145deg,#1c251e,#171d18);border:1px solid var(--line);border-radius:19px;padding:15px}
+.camera{position:relative;width:100%;aspect-ratio:1.2;background:#070907;border-radius:14px;overflow:hidden;display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover}#photoPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#070907;z-index:2}#photoPreview[hidden]{display:none}
+.scanframe{position:absolute;width:min(88%,680px);aspect-ratio:1;border:1px solid #c9f078aa;border-radius:18px;box-shadow:0 0 0 999px #0005;pointer-events:none}
+.camstate{position:absolute;left:12px;bottom:12px;padding:6px 11px;border-radius:30px;background:#101610e8;color:#eaf5dc;font-size:12px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button,.filelabel{border:0;border-radius:12px;padding:10px 16px;font:500 14px 'Fredoka',sans-serif;cursor:pointer;transition:transform .15s,background .15s}
+button:active,.filelabel:active{transform:scale(.98)}
+.primary{background:var(--lime);color:#17200f}
+.primary:hover{background:#d6ff8e}
+.secondary,.filelabel{background:#29352b;color:var(--ink);border:1px solid #41503f}
+button:disabled{opacity:.45;cursor:default}
+#file{display:none}
+.photo-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#070907;z-index:2}
+#clearPhoto{display:none;position:absolute;z-index:4;right:12px;top:12px;width:38px;height:38px;padding:0;border-radius:50%;background:#101610e8;border:1px solid #ffffff55;color:white;font:400 27px/1 'Fredoka',sans-serif}
+#clearPhoto.visible{display:grid;place-items:center}
+.decoded-card{margin-top:16px;padding:16px;border:1px solid #3a493b;border-radius:18px;background:linear-gradient(145deg,#202a21,#141a15);box-shadow:0 12px 30px #0002}
+.decoded-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--lime);font-weight:600}
+.decoded-head h2{margin:2px 0 0;font-size:21px;font-weight:500}
+.copy-btn{background:#2b382d;color:#eaf2e6;border:1px solid #4a5a4a;padding:8px 13px}
+.decoded-content{min-height:100px;max-height:360px;overflow:auto;padding:17px;border-radius:13px;background:#0d130e;border:1px solid #2d392e;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6}
+.decoded-content.json{font-family:ui-monospace,monospace;font-size:13px;color:#d9efbf}
+.decoded-foot{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font-size:12px}
+.status{font-size:13px;color:var(--muted);margin:9px 2px 0;min-height:19px}
+.status.good{color:var(--lime)}.status.bad{color:var(--red)}
+#createPanel{display:none}
+textarea{width:100%;min-height:115px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:#101611;color:var(--ink);padding:13px;font:15px 'Fredoka',sans-serif;outline:none}
+textarea:focus{border-color:var(--lime2)}
+.preview{margin-top:14px;background:#f1efe7;border-radius:14px;padding:12px;display:grid;place-items:center;min-height:250px;overflow:auto}
+.preview svg{width:min(100%,600px);height:auto;display:block}
+#guideBox{display:none;position:fixed;inset:0;background:#0009;z-index:4;padding:18px;place-items:center}
+.guidecard{width:min(460px,100%);background:#1c251e;border:1px solid #43513f;border-radius:18px;padding:20px;box-shadow:0 18px 60px #0008}
+.guidecard p{color:var(--muted);font-size:14px}
+.guidecard button{margin-top:8px}
+.smallnote{color:var(--muted);font-size:12px;margin:10px 2px 0}
+@media(min-width:760px){main{padding-top:28px}.panel{padding:18px}.camera{aspect-ratio:1.45}.scanframe{width:min(67%,680px)}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#">St <span>Code</span></a><button id="guide">Guide</button></header>
+<main>
+  <nav class="tabs">
+    <button class="tab active" data-tab="scan">Scan</button>
+    <button class="tab" data-tab="create">Create</button>
+  </nav>
+  <section class="panel" id="scanPanel">
+    <div class="camera">
+      <video id="video" autoplay playsinline muted></video>
+      <img id="photoPreview" alt="Selected image preview" hidden>
+      <button id="clearPhoto" type="button" aria-label="Return to camera" title="Return to camera">×</button>
+      <div class="scanframe"></div>
+      <div class="camstate" id="camstate">Camera starting…</div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="scan">Scan frame</button>
+      <button class="secondary" id="startCam">Start camera</button>
+      <label class="filelabel" for="file">Upload photo</label>
+      <input id="file" type="file" accept="image/*">
+    </div>
+    <section class="decoded-card" id="decodedCard">
+      <div class="decoded-head"><div><span class="eyebrow">DECODED DATA</span><h2>Output</h2></div><button class="copy-btn" id="copyResult" disabled>Copy</button></div>
+      <div class="decoded-content" id="result">Point the camera at a St Code.</div>
+      <div class="decoded-foot"><span id="resultType">Waiting for scan</span><span id="resultSize">—</span></div>
+    </section>
+    <div class="status" id="status"></div>
+  </section>
+  <section class="panel" id="createPanel">
+    <textarea id="payload" placeholder="Enter information to encode"></textarea>
+    <div class="controls">
+      <button class="primary" id="make">Create St Code</button>
+      <button class="secondary" id="savePng" disabled>Save PNG</button>
+      <button class="secondary" id="saveSvg" disabled>Save SVG</button>
+    </div>
+    <div class="preview" id="preview"></div>
+    <div class="status" id="createStatus"></div>
+  </section>
+</main>
+<div id="guideBox"><div class="guidecard"><h2>St Code</h2><p><b>Stripe Code.</b> Information is encoded as softly curved, horizontal stripes. The three square outlines mark the code boundary and help identify its orientation.</p><p>The reader checks the recovered data before showing it. Very distant, tilted, obscured or heavily blurred images may still be unreadable; in that case it reports an error rather than displaying unverified content.</p><button class="primary" id="closeGuide">Close</button></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const COLS=32,REPEAT=3,HEADER_BYTES=9,STRIPE_PITCH=20,STRIPE_WIDTH=14;
+const encoder=new TextEncoder();
+let stream=null,lastSvg='',uploadedImage=null,lastDecoded='';
+const crc32=a=>{let c=0xffffffff;for(const b of a){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0};
+function setStatus(msg,kind=''){const e=$('status');e.textContent=msg;e.className='status '+kind}
+function pack(text){
+ const data=[...encoder.encode(text)];
+ if(!data.length)throw Error('Enter some information first.');
+ const n=data.length,crc=crc32(data);
+ const raw=[0x53,0x54,1,(n>>>8)&255,n&255,(crc>>>24)&255,(crc>>>16)&255,(crc>>>8)&255,crc&255,...data];
+ const bits=[];for(const b of raw)for(let k=7;k>=0;k--)bits.push((b>>k)&1);
+ const cells=[];for(const bit of bits)for(let i=0;i<REPEAT;i++)cells.push(bit);
+ const rows=Math.max(7,Math.ceil(cells.length/COLS));
+ while(cells.length<rows*COLS)cells.push(0);
+ return{cells,rows,bytes:n};
+}
+function geometry(rows){
+ const dataH=rows*STRIPE_PITCH;
+ const side=Math.max(940,dataH+300);
+ const pitch=(side-660)/2;
+ const top=(side-dataH)/2;
+ return{side,pitch,top,dataH};
+}
+function lane(row,g){
+ const start=g.pitch+18+13*Math.sin(row*1.17);
+ const span=604+20*Math.sin(row*.73+1.1);
+ let y=g.top+STRIPE_PITCH*.5;
+ for(let i=0;i<row;i++)y+=STRIPE_PITCH+2.2*Math.sin(i*.91+0.4);
+ return {start,span,y};
+}
+function slotX(row,col,g){
+ const q=lane(row,g);
+ return q.start+(col+.5)*(q.span/COLS);
+}
+function curveY(row,x,g){
+ const q=lane(row,g),u=(x-q.start)/q.span;
+ const amp=8+4*Math.sin(row*.63);
+ return q.y+amp*Math.sin(u*Math.PI*2+row*.47)
+       +4.2*Math.sin(u*Math.PI*3-row*.29)
+       +1.8*Math.sin(u*Math.PI*5+row*.16);
+}
+function makeSvg(text){
+ const packed=pack(text),{cells,rows}=packed,g=geometry(rows),side=g.side;
+ const bg='#f1efe7',ink='#182019';
+ let s=[`<svg xmlns="http://www.w3.org/2000/svg" width="${side}" height="${side}" viewBox="0 0 ${side} ${side}"><rect width="${side}" height="${side}" fill="${bg}"/>`];
+ // Four separated corner guides identify the code boundary without enclosing it in boxes.
+ const guide='#263329';
+ const L=42, inset=35;
+ s.push(`<g fill="none" stroke="${guide}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M${inset+L} ${inset}H${inset}V${inset+L}"/>
+ <path d="M${side-inset-L} ${inset}H${side-inset}V${inset+L}"/>
+ <path d="M${inset} ${side-inset-L}V${side-inset}H${inset+L}"/>
+ <path d="M${side-inset-L} ${side-inset}H${side-inset}V${side-inset-L}"/>
+ </g>`);
+ // Each data bit is a rounded segment on a gently bending horizontal stripe.
+ for(let r=0;r<rows;r++){
+   for(let c=0;c<COLS;c++){
+     if(!cells[r*COLS+c])continue;
+     const q=lane(r,g),slot=q.span/COLS;
+     const x0=q.start+c*slot+2.2,x1=q.start+(c+1)*slot-2.2;
+     const y0=curveY(r,x0,g),y1=curveY(r,x1,g),mid=(x0+x1)/2,ym=curveY(r,mid,g);
+     const bend=ym-(y0+y1)/2;
+     s.push(`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)} Q${mid.toFixed(2)} ${(ym+bend*.22).toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}" fill="none" stroke="${ink}" stroke-width="${STRIPE_WIDTH}" stroke-linecap="round"/>`);
+   }
+ }
+ s.push('</svg>');
+ return s.join('');
+}
+function sampleBit(data,x,y){
+ const ix=Math.max(0,Math.min(799,Math.round(x))),iy=Math.max(0,Math.min(799,Math.round(y))),i=(iy*800+ix)*4;
+ const lum=data[i]*.299+data[i+1]*.587+data[i+2]*.114;
+ return lum<115?1:0;
+}
+function readCandidate(imageData,rows){
+ const g=geometry(rows),scale=800/g.side;
+ const readCell=(idx)=>{
+   const r=Math.floor(idx/COLS),c=idx%COLS;
+   const x=slotX(r,c,g);
+   const y=curveY(r,x,g);
+   return sampleBit(imageData,x*scale,y*scale);
+ };
+ const readBytes=(count)=>{
+   const bits=[];
+   for(let i=0;i<count*8;i++){
+     const base=i*REPEAT;
+     let votes=0;for(let j=0;j<REPEAT;j++)votes+=readCell(base+j);
+     bits.push(votes>=2?1:0);
+   }
+   const out=[];
+   for(let i=0;i<bits.length;i+=8){let v=0;for(let j=0;j<8;j++)v=(v<<1)|bits[i+j];out.push(v);}
+   return out;
+ };
+ // The fixed-size header lets us reject almost every candidate before sampling the payload.
+ const header=readBytes(HEADER_BYTES);
+ if(header[0]!==0x53||header[1]!==0x54||header[2]!==1)return null;
+ const len=(header[3]<<8)|header[4];
+ if(len<1)return null;
+ const needed=Math.max(7,Math.ceil(((HEADER_BYTES+len)*8*REPEAT)/COLS));
+ if(needed!==rows)return null;
+ const all=readBytes(HEADER_BYTES+len);
+ const crc=((all[5]*0x1000000)+(all[6]<<16)+(all[7]<<8)+all[8])>>>0;
+ const payload=all.slice(HEADER_BYTES,HEADER_BYTES+len);
+ if(payload.length!==len||crc32(payload)!==crc)return null;
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(new Uint8Array(payload));}catch{return null}
+}
+function decodeCanvas(canvas){
+ const c=document.createElement('canvas');c.width=c.height=800;
+ const ctx=c.getContext('2d',{willReadFrequently:true});
+ const sw=canvas.width,sh=canvas.height,side=Math.min(sw,sh);
+ ctx.drawImage(canvas,(sw-side)/2,(sh-side)/2,side,side,0,0,800,800);
+ const data=ctx.getImageData(0,0,800,800).data;
+ // Header is sampled against candidate row counts; a valid length and CRC select the exact layout.
+ for(let rows=7;rows<=1200;rows++){
+   const value=readCandidate(data,rows);
+   if(value!==null)return value;
+ }
+ throw Error('No readable St Code found. Move closer, align the three frames and try again.');
+}
+function sourceCanvas(src,isVideo=false){
+ const c=document.createElement('canvas');c.width=src.videoWidth||src.naturalWidth;c.height=src.videoHeight||src.naturalHeight;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,c.width,c.height);return c;
+}
+async function startCamera(){
+ try{
+   if(!navigator.mediaDevices?.getUserMedia)throw Error('Camera needs HTTPS or localhost.');
+   if(stream)stream.getTracks().forEach(t=>t.stop());
+   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+   $('video').srcObject=stream;await $('video').play();
+   $('camstate').textContent='Camera ready';setStatus('Camera ready.');
+ }catch(e){$('camstate').textContent='Camera unavailable';setStatus(e.message||'Allow camera access.','bad');}
+}
+function showDecoded(value,sourceLabel){
+ lastDecoded=value;
+ const box=$('result');box.textContent=value;
+ box.classList.remove('json');
+ let type='Text';
+ try{const parsed=JSON.parse(value);box.textContent=JSON.stringify(parsed,null,2);box.classList.add('json');type='JSON';}
+ catch{if(/^https?:\/\//i.test(value))type='URL';}
+ $('resultType').textContent=type+' · '+sourceLabel;
+ $('resultSize').textContent=new TextEncoder().encode(value).length+' bytes';
+ $('copyResult').disabled=false;
+}
+function scanVideo(){
+ try{
+  const c=uploadedImage?sourceCanvas(uploadedImage):sourceCanvas($('video'),true);
+  const value=decodeCanvas(c);showDecoded(value,uploadedImage?'Photo':'Camera');setStatus('Verified','good');
+ }catch(e){setStatus(e.message,'bad');}
+}
+$('scan').onclick=scanVideo;$('startCam').onclick=startCamera;
+function clearUploadedPhoto(){
+ uploadedImage=null;$('photoPreview').hidden=true;$('photoPreview').removeAttribute('src');
+ $('clearPhoto').classList.remove('visible');$('video').style.visibility='visible';
+ $('camstate').textContent=stream?'Camera ready':'Camera starting…';
+ $('file').value='';
+ if(!stream)startCamera();
+}
+$('clearPhoto').onclick=clearUploadedPhoto;
+$('file').onchange=e=>{
+ const f=e.target.files?.[0];if(!f)return;
+ const url=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{
+   uploadedImage=im;
+   $('photoPreview').src=url;$('photoPreview').hidden=false;
+   $('video').style.visibility='hidden';
+   $('clearPhoto').classList.add('visible');
+   $('camstate').textContent='Photo loaded';
+   setStatus('Photo loaded. Press Scan frame to read it.');
+ };
+ im.onerror=()=>{URL.revokeObjectURL(url);setStatus('Could not open image.','bad')};
+ im.src=url;
+};
+$('copyResult').onclick=async()=>{
+ if(!lastDecoded)return;
+ try{await navigator.clipboard.writeText(lastDecoded);$('copyResult').textContent='Copied';setTimeout(()=>$('copyResult').textContent='Copy',1300);}
+ catch{setStatus('Clipboard permission unavailable.','bad');}
+};
+document.querySelectorAll('.tab').forEach(tab=>tab.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));
+ $('scanPanel').style.display=tab.dataset.tab==='scan'?'block':'none';
+ $('createPanel').style.display=tab.dataset.tab==='create'?'block':'none';
+});
+$('make').onclick=()=>{
+ try{lastSvg=makeSvg($('payload').value);$('preview').innerHTML=lastSvg;$('savePng').disabled=false;$('saveSvg').disabled=false;$('createStatus').textContent='';}
+ catch(e){$('createStatus').textContent=e.message;}
+};
+function save(name,blob){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+$('saveSvg').onclick=()=>lastSvg&&save('st-code.svg',new Blob([lastSvg],{type:'image/svg+xml'}));
+$('savePng').onclick=()=>{
+ if(!lastSvg)return;const u=URL.createObjectURL(new Blob([lastSvg],{type:'image/svg+xml'})),im=new Image();
+ im.onload=()=>{const side=Math.max(im.width,im.height),c=document.createElement('canvas');c.width=c.height=side;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>save('st-code.png',b),'image/png');URL.revokeObjectURL(u);};im.src=u;
+};
+$('guide').onclick=()=>$('guideBox').style.display='grid';
+$('closeGuide').onclick=()=>$('guideBox').style.display='none';
+$('guideBox').onclick=e=>{if(e.target===$('guideBox'))$('guideBox').style.display='none'};
+window.addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()));
+window.addEventListener('load',()=>startCamera());
+</script>
+</body></html>
